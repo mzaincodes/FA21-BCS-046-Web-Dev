@@ -1,100 +1,383 @@
 <div class="container">
-    <div class="row">
-      <div class="col-2">
-        <img src="./images/image-product-1.jpg" id="emphasisPicture">
-        <div class="smallImg">
-          <div class="col-4">
-            <img src="./images/image-product-1-thumbnail.jpg" class="smallpictures active" alt="">
-          </div>
-          <div class="col-4">
-            <img src="./images/image-product-2-thumbnail.jpg" class="smallpictures" alt="">
-          </div>
-          <div class="col-4">
-            <img src="./images/image-product-3-thumbnail.jpg" class="smallpictures" alt="">
-          </div>
-          <div class="col-4">
-            <img src="./images/image-product-4-thumbnail.jpg" class="smallpictures" alt="">
-          </div>
-        </div>
-        <div class="carousel mobile" data-carousel>
-          <button class="carousel-button prev" data-carousel-button="prev"> <img
-              src="./images/icon-previous.svg"></button>
-          <button class="carousel-button next" data-carousel-button="next"> <img src="./images/icon-next.svg"></button>
-          <ul data-slides>
-            <li class="slide" data-active><img src="./images/image-product-1.jpg"> </li>
-            <li class="slide"><img src="./images/image-product-2.jpg"></li>
-            <li class="slide"><img src="./images/image-product-3.jpg"></li>
-            <li class="slide"><img src="./images/image-product-4.jpg"></li>
-          </ul>
-        </div>
-      </div>
-      <div class="col-2">
-        <small class="companyName">
-          Sneaker Company
-        </small>
-        <h2>
-          Fall Limited Edition Sneakers
-        </h2>
-        <p>
-          These low-profile sneakers are your perfect casual wear companion. Featuring a
-          durable rubber outer sole, they’ll withstand everything the weather can offer.
-        </p>
-        <div class="price">
-          <span class="productValue">$125.00</span>
-          <!-- <span class="percentage"> 50%</span> -->
-        </div>
-        <!-- <span class="totalValue"> $250.00</span> -->
-
-        <div class="buttonsRow">
-          <div class="increment">
-
-            <img src="./images/icon-minus.svg" id="minus">
-
-            <input type="number" name="totalItems" id="totalItems" value="1">
-
-            <img src="./images/icon-plus.svg" id="plus">
-
-          </div>
-          <div class="callToAction">
-            <button id="btn"><i class="fa-solid fa-cart-shopping"></i> Add to cart</button>
-          </div>
-
-        </div>
-
-
-      </div>
+  <div class="row">
+    <div class="col-2">
+      <img src="<%= product.image %>" id="emphasisPicture">
+      
     </div>
-  </div>
-
-  <div class="wrapper hide" id="wrapper">
-    <div class="carouselContainer">
-      <div class="carouselrow">
-        <img src="./images/icon-close.svg" alt="close" id="carouselClose">
+    <div class="col-2">
+      <small class="companyName">
+        <%= product.category %>
+      </small>
+      <h2 class="pro-name-view">
+        <%= product.name %>
+      </h2>
+      <p class="pro-description">
+        <%= product.description %>
+      </p>
+      <div class="price">
+        <span class="productValue">Rs <%= product.price %></span>
       </div>
-      <div class="carousel" data-carousel>
-        <button class="carousel-button prev" data-carousel-button="prev"> <img
-            src="./images/icon-previous.svg"></button>
-        <button class="carousel-button next" data-carousel-button="next"> <img src="./images/icon-next.svg"></button>
-        <ul data-slides>
-          <li class="slide" data-active><img src="./images/image-product-1.jpg"> </li>
-          <li class="slide"><img src="./images/image-product-2.jpg"></li>
-          <li class="slide"><img src="./images/image-product-3.jpg"></li>
-          <li class="slide"><img src="./images/image-product-4.jpg"></li>
-        </ul>
-      </div>
-      <div class="smallpitures">
-        <div class="col-carousel">
-          <img src="./images/image-product-1-thumbnail.jpg" class="smallCarouselPicture active">
-        </div>
-        <div class="col-carousel">
-          <img src="./images/image-product-2-thumbnail.jpg" class="smallCarouselPicture">
-        </div>
-        <div class="col-carousel">
-          <img src="./images/image-product-3-thumbnail.jpg" class="smallCarouselPicture">
-        </div>
-        <div class="col-carousel">
-          <img src="./images/image-product-4-thumbnail.jpg" class="smallCarouselPicture">
+      <% if (product.stock===0) { %>
+        <div class="out-of-stock-message">Out of Stock</div>
+        <% } %>
+      <div class="buttonsRow">
+        <div class="callToAction" id="callToAction">
+          <button id="btn" <%=product.stock===0 ? 'disabled' : '' %>>
+            <i class="fa-solid fa-cart-shopping"></i> Add to cart
+          </button>
         </div>
       </div>
     </div>
   </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('callToAction').addEventListener('click', async () => {
+      const productId = '<%= product._id %>';
+      try {
+        const response = await fetch('/cart/add', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ productId })
+        });
+        const result = await response.json();
+        if (result.success) {
+          alert(`${result.productName} has been added to the cart successfully`);
+          updateCartCount();
+        } else {
+          alert('Failed to add product to cart: ' + result.message);
+        }
+      } catch (error) {
+        console.error('Error adding product to cart:', error);
+        alert('Please login to add product to cart');
+      }
+    });
+  });
+
+  async function updateCartCount() {
+    try {
+      const response = await fetch('/cart/count');
+      const result = await response.json();
+      document.querySelector('.cart-badge').textContent = result.count;
+    } catch (error) {
+      console.error('Error fetching cart count:', error);
+    }
+  }
+</script>
+
+
+
+<style>
+  .out-of-stock-message {
+    background-color: #ff0000;
+    color: white;
+    padding: 5px;
+    font-size: 16px;
+    border-radius: 5px;
+    margin-top: 10px;
+    text-align: center;
+    width: 160px;
+    font-family: 'Josefin Sans', sans-serif;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  ul,
+  ol {
+    list-style: none;
+  }
+
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+
+
+  :root {
+
+    /* font family */
+    --kumbhFont: 'Josefin Sans', sans-serif;
+
+
+    /* font weight */
+    --regular: 400;
+    --bold: 700;
+
+    /* font-size */
+    --heading: 48.83px;
+    --subHeading: 39.06px --h3Heading: 31.25px --paragraph: 16px;
+
+    /* colors */
+
+    /* primary */
+    --orange: #52BAFF;
+    --paleOrange: hsl(25, 100%, 94%);
+
+  }
+
+  /* body */
+
+
+  /* navbar */
+
+
+  /* container */
+
+  .container {
+    max-width: 1080px;
+    margin: 60px auto;
+  }
+
+  /* row */
+
+  .row {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 5%;
+    padding: 0 25px;
+  }
+
+  /* col-2 */
+
+  .col-2 {
+    flex-basis: 40%;
+    min-width: 300px;
+  }
+
+  .col-2 #emphasisPicture {
+    margin-top: 85px;
+    max-width: 100%;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  /* col-4 */
+
+  .pro-description {
+    text-align: justify;
+    line-height: 20px !important;
+    font-family: 'Josefin Sans', sans-serif;
+  }
+
+  /* col-2 product description */
+
+  .col-2 .companyName {
+    display: block;
+    font-size: var(--h3Heading);
+    color: var(--orange);
+    font-weight: var(--bold);
+    letter-spacing: 0.1em;
+    margin-top: 80px;
+    margin-bottom: 7px;
+    text-transform: uppercase;
+  }
+
+  .col-2 h2 {
+    font-size: var(--heading);
+    font-weight: var(--bold);
+    line-height: 58px;
+    margin-bottom: 30px;
+  }
+
+  .col-2 p {
+    font-size: var(--paragraph);
+    color: hsl(219, 9%, 45%);
+    font-weight: var(--regular);
+    line-height: 25.6px;
+  }
+
+  .col-2 .price {
+    display: flex;
+    margin: 16px 0 5px;
+    align-items: center;
+  }
+
+  .col-2 .price .productValue {
+    display: block;
+    font-weight: var(--bold);
+    font-size: 25px;
+    margin-right: 12px;
+  }
+
+  .col-2 .price .percentage {
+    display: block;
+    padding: 5px;
+    background: var(--paleOrange);
+    color: var(--orange);
+    border-radius: 7px;
+  }
+
+  .col-2 .totalValue {
+    display: block;
+    text-decoration: line-through;
+    color: hsl(220, 14%, 75%);
+    font-size: 14px;
+  }
+
+  /* buttonsRow */
+
+  .col-2 .buttonsRow {
+    margin-left: -30px !important;
+    margin-top: 10px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+  }
+
+
+
+  /* call to action */
+
+  .col-2 .buttonsRow .callToAction {
+    position: relative;
+    margin-left: -10.5rem;
+  }
+
+  .col-2 .buttonsRow .callToAction button {
+    border: none;
+    background: var(--orange);
+    color: #fff;
+    padding: 15px 22px;
+    cursor: pointer;
+    border-radius: 7px;
+    font-weight: var(--bold);
+    text-align: center;
+    width: 160px !important;
+  }
+
+  .col-2 .buttonsRow .callToAction button i {
+    margin-right: 7px;
+  }
+
+  .col-2 .buttonsRow .callToAction button:hover {
+    opacity: 0.6;
+  }
+
+
+
+  @media (max-width: 600px) {
+
+
+    /* container */
+
+    .container {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 5%;
+      padding: 0;
+      flex-direction: column;
+    }
+
+    .col-2 {
+      flex-basis: 100%;
+      min-width: 300px;
+    }
+
+    .col-2 #emphasisPicture {
+      max-width: 100%;
+      border-radius: 0px;
+      cursor: default;
+      display: none;
+
+    }
+
+    .smallImg {
+      display: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* col-2 info */
+
+    .col-2:nth-child(2) {
+      padding: 0 25px;
+    }
+
+    .col-2 .companyName {
+      margin-top: 30px;
+      margin-bottom: 7px;
+
+    }
+
+    .col-2 .price {
+      display: flex;
+      margin: 16px 0 5px;
+      align-items: center;
+    }
+
+    .col-2 .price .productValue {
+      display: block;
+      font-weight: var(--bold);
+      font-size: 25px;
+      margin-right: 12px;
+    }
+
+    .col-2 .price .percentage {
+      display: block;
+      padding: 5px;
+      background: var(--paleOrange);
+      color: var(--orange);
+      border-radius: 7px;
+    }
+
+    .col-2 .totalValue {
+      display: block;
+      text-decoration: line-through;
+      color: hsl(220, 14%, 75%);
+      font-size: 14px;
+    }
+
+    /* buttonsRow */
+
+    .col-2 .buttonsRow {
+      flex-direction: column;
+      width: 100%;
+      margin-bottom: 10%;
+    }
+
+
+
+    /* call to action */
+
+    .col-2 .buttonsRow .callToAction {
+      position: relative;
+      width: 100%;
+      text-align: center;
+    }
+
+    .col-2 .buttonsRow .callToAction button {
+      padding: 15px;
+      width: 95%;
+    }
+
+    .col-2 .buttonsRow .callToAction button i {
+      margin-right: 7px;
+    }
+
+    .col-2 .buttonsRow .callToAction button:hover {
+      opacity: 0.6;
+    }
+
+    /* carousel */
+  }
+</style>
